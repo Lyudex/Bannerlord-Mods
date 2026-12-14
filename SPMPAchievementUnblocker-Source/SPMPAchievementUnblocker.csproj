@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>SPMPAchievementUnblocker</RootNamespace>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <NoWarn>$(NoWarn);MSB3277</NoWarn>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <!--
+    WHERE IS THE GAME?  The first of these that is set wins:
+      1. GameFolder in an optional file next to this project called GameFolder.props (not shared, see README)
+      2. dotnet build -p:GameFolder="X:\path\to\Mount & Blade II Bannerlord"
+      3. the BANNERLORD_PATH environment variable
+      4. the default Steam install folder, found through the Steam registry entry
+  -->
+  <Import Project="GameFolder.props" Condition="Exists('GameFolder.props')" />
+
+  <PropertyGroup Condition="'$(GameFolder)' == ''">
+    <GameFolder>$(BANNERLORD_PATH)</GameFolder>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(GameFolder)' == ''">
+    <SteamPath>$([MSBuild]::GetRegistryValueFromView('HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Valve\Steam', 'InstallPath', null, RegistryView.Registry32))</SteamPath>
+    <GameFolder Condition="'$(SteamPath)' != ''">$(SteamPath)\steamapps\common\Mount &amp; Blade II Bannerlord</GameFolder>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <GameFolder>$([System.IO.Path]::GetFullPath('$(GameFolder)\'))</GameFolder>
+    <GameBin>$(GameFolder)bin\Win64_Shipping_Client</GameBin>
+    <ModFolder>$(GameFolder)Modules\SPMPAchievementUnblocker</ModFolder>
+    <OutputPath>$(ModFolder)\bin\Win64_Shipping_Client\</OutputPath>
+
+    <!-- The Harmony mod: the Modules folder (Nexus install) or the Steam Workshop folder in the same Steam library -->
+    <HarmonyDll>$(GameFolder)Modules\Bannerlord.Harmony\bin\Win64_Shipping_Client\0Harmony.dll</HarmonyDll>
+    <WorkshopHarmonyDll>$([System.IO.Path]::GetFullPath('$(GameFolder)..\..\workshop\content\261550\2859188632\bin\Win64_Shipping_Client\0Harmony.dll'))</WorkshopHarmonyDll>
+    <HarmonyDll Condition="!Exists('$(HarmonyDll)')">$(WorkshopHarmonyDll)</HarmonyDll>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="0Harmony"><HintPath>$(HarmonyDll)</HintPath><Private>false</Private></Reference>
+
+    <Reference Include="TaleWorlds.Core"><HintPath>$(GameBin)\TaleWorlds.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.Library"><HintPath>$(GameBin)\TaleWorlds.Library.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.Engine"><HintPath>$(GameBin)\TaleWorlds.Engine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.DotNet"><HintPath>$(GameBin)\TaleWorlds.DotNet.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.MountAndBlade"><HintPath>$(GameBin)\TaleWorlds.MountAndBlade.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.CampaignSystem"><HintPath>$(GameBin)\TaleWorlds.CampaignSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.AchievementSystem"><HintPath>$(GameBin)\TaleWorlds.AchievementSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="StoryMode"><HintPath>$(GameFolder)Modules\StoryMode\bin\Win64_Shipping_Client\StoryMode.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <!-- Stop early with a readable message instead of dozens of CS0246 errors -->
+  <Target Name="CheckGamePaths" BeforeTargets="ResolveAssemblyReferences;CoreCompile">
+    <Error Condition="!Exists('$(GameBin)\TaleWorlds.Core.dll')"
+           Text="Bannerlord was not found at '$(GameFolder)'. Set it with: dotnet build -c Release -p:GameFolder=&quot;X:\path\to\Mount &amp; Blade II Bannerlord&quot;  (or set BANNERLORD_PATH, or create GameFolder.props, see README.md)." />
+    <Error Condition="!Exists('$(HarmonyDll)')"
+           Text="0Harmony.dll was not found. Install the Harmony mod (Bannerlord.Harmony) first, or set HarmonyDll with -p:HarmonyDll=&quot;full\path\0Harmony.dll&quot;. Looked in: $(GameFolder)Modules\Bannerlord.Harmony and the Steam workshop folder." />
+  </Target>
+
+  <Target Name="CopyModuleXml" AfterTargets="Build">
+    <Copy SourceFiles="SubModule.xml" DestinationFolder="$(ModFolder)" />
+  </Target>
+</Project>

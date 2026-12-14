@@ -1,0 +1,28 @@
+<Module>
+  <Name value="SP &amp; MP Achievement Unblocker"/>
+  <Id value="SPMPAchievementUnblocker"/>
+  <Version value="v1.0.0"/>
+  <SingleplayerModule value="true"/>
+  <ModSettings>
+    <Setting id="EnableMultiplayerAchievements" value="true"/>
+    <Setting id="EnableLogging" value="true"/>
+    <Setting id="DryRun" value="true"/>
+  </ModSettings>
+  <DependedModules>
+    <DependedModule Id="Bannerlord.Harmony" DependentVersion="v2.4.3"/>
+    <DependedModule Id="Native" DependentVersion="v1.4.8"/>
+    <DependedModule Id="Sandbox" DependentVersion="v1.4.8"/>
+    <DependedModule Id="SandBoxCore" DependentVersion="v1.4.8"/>
+  </DependedModules>
+  <SubModules>
+    <SubModule>
+      <Name value="SPMPAchievementUnblocker"/>
+      <DLLName value="SPMPAchievementUnblocker.dll"/>
+      <SubModuleClassType value="SPMPAchievementUnblocker.SubModule"/>
+      <Tags>
+        <Tag key="DedicatedServerType" value="none"/>
+        <Tag key="IsNoRenderModeElement" value="false"/>
+      </Tags>
+    </SubModule>
+  </SubModules>
+</Module>

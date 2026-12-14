@@ -1,0 +1,4 @@
+GameFolder.props
+bin/
+obj/
+*.log
