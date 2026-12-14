@@ -83,11 +83,6 @@ namespace SPMPAchievementUnblocker
             // game's own rule only looks for Killed. Here a knock-out counts as a kill.
             bool isDefeat = agentState == AgentState.Killed || agentState == AgentState.Unconscious;
 
-            if (affectorAgent != null && affectorAgent.IsMine)
-                Log.Write($"[removal] state={agentState} weaponClass={(WeaponClass)blow.WeaponClass} " +
-                          $"attack={(AgentAttackType)blow.AttackType} missile={blow.IsMissile} " +
-                          $"mounted={affectorAgent.HasMount} counted={isDefeat}");
-
             if (isDefeat
                 && affectorAgent != null
                 && affectorAgent != affectedAgent
