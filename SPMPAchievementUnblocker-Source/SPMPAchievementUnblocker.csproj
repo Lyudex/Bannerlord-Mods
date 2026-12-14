@@ -9,11 +9,11 @@
   </PropertyGroup>
 
   <!--
-    WHERE IS THE GAME?  The first of these that is set wins:
-      1. GameFolder in an optional file next to this project called GameFolder.props (not shared, see README)
-      2. dotnet build -p:GameFolder="X:\path\to\Mount & Blade II Bannerlord"
-      3. the BANNERLORD_PATH environment variable
-      4. the default Steam install folder, found through the Steam registry entry
+    The games install location (GameFolder) is determined by the below variables in order of priority:
+      1. GameFolder path set directly in an optional file called GameFolder.props. Renamne Gamefolder.props.example that comes with this (see README)
+      2. Run the build with - dotnet build -p:GameFolder="X:\path\to\Mount & Blade II Bannerlord"
+      3. Changethe BANNERLORD_PATH environment variable below
+      4. Use the default Steam install folder, found through the Steam registry entry
   -->
   <Import Project="GameFolder.props" Condition="Exists('GameFolder.props')" />
 

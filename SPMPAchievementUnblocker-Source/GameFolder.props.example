@@ -1,0 +1,6 @@
+<Project>
+  <!-- Copy this file to GameFolder.props and edit the path. GameFolder.props stays on your machine only. -->
+  <PropertyGroup>
+    <GameFolder>D:\Steam\steamapps\common\Mount &amp; Blade II Bannerlord</GameFolder>
+  </PropertyGroup>
+</Project>
